@@ -8,7 +8,7 @@ The **fast** level evaluates over the system math library and widens the result 
 
 ```r
 ra_elem("exp", ra_interval(0, 1))
-#> [1, 2.718282]_com*
+#> [1, 2.718281828459046]_com*
 #> * measured provenance: fast-level slack, a declared convention over a measured error, not a theorem
 
 ra_has_mpfr()

@@ -7,9 +7,24 @@ Intervals are represented in the **inf-sup** (endpoint) form of the set-based fl
 ```r
 x <- ra_interval(1, 2)
 y <- ra_interval(3, 4)
-ra_add(x, y)   # [4, 6]_com
-ra_mul(x, y)   # [3, 8]_com
+ra_add(x, y)   # [3.999999999999999, 6.000000000000001]_com
+ra_mul(x, y)   # [2.999999999999999, 8.000000000000002]_com
 ```
+
+**Those endpoints are not a printing defect, and they are the whole point.**
+The sum of `[1, 2]` and `[3, 4]` is not `[4, 6]`: it is `[4, 6]` widened by one
+unit in the last place at each end, because that is what makes the enclosure
+provable without touching the processor's rounding mode. The interval that the
+package computes has always been that one. What changed in the printing is that
+it now says so: the pair of decimals on the page **contains** the pair of
+doubles underneath, read exactly, as subclause 6.8.3 requires. Rounding each
+endpoint to nearest — which is what every printing default in R does — showed
+`[4, 6]`, an interval *narrower* than the one held, and therefore a claim the
+object does not support.
+
+A number that is a decimal exactly still prints as itself: `ra_interval(-2.5,
+3.75)` prints `[-2.5, 3.75]_com`, at the same length as before. The digits
+appear only where something is owed.
 
 Accessors: `ra_inf()`, `ra_sup()`, `ra_mid()`, `ra_rad()`, `ra_wid()`, `ra_mag()`, `ra_mig()`. Set operations: `ra_hull()`, `ra_intersect()`. Predicates: `ra_is_empty()`, `ra_is_entire()`, `ra_is_nai()`. Special values: `ra_empty()`, `ra_entire()`, `ra_nai()`.
 

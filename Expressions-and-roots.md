@@ -6,10 +6,10 @@ Evaluating an expression by substituting an interval for each occurrence of the 
 
 ```r
 ra_eval_natural(quote(x^2 - x), list(x = ra_interval(0, 1)))
-#> [-1, 1]_com
+#> [-1.0000000000000003, 1.0000000000000005]_com
 
 ra_enclose_expr(quote(x^2 - x), ra_interval(0, 1))
-#> [-0.75, 0.25]_com
+#> [-0.7500000000000008, 0.2500000000000008]_com
 ```
 
 The second is the exact range. `ra_enclose_expr()` does not commit to one method: it takes the best of the ones it is given — **natural**, **mean value** (centered), and a **monotonicity** test — because none of them dominates. The centered form wins on narrow intervals and loses on wide ones, and a monotonicity argument, when it applies, makes both moot by reducing the range to the endpoints.
@@ -31,11 +31,16 @@ ra_check_expr(quote(x^2 - x))
 ra_solve(quote(x^2 - 2), ra_interval(0, 2))
 #> <ra_paving> roots of x^2 - 2 over [0, 2]_com
 #>   unique roots: 1  (provenance: theorem)
-#>     [1.414214, 1.414214]_trv  unique
+#>     [1.4142135623730947, 1.4142135623730956]_trv  unique
 #>   not excludable: 0
 #>   absence demonstrated over the rest of the window (0 excluded boxes, re-verified rigorously)
 #>   budget: 2 of 10000 boxes
 ```
+
+The certified root prints as a pair and not as a single number because it *is*
+a pair: an enclosure of `sqrt(2)` two units in the last place wide. The printed
+decimals contain it; rounding them to nearest would have shown `[1.414214,
+1.414214]`, which does not contain `sqrt(2)` at all.
 
 The engine is the **Hansen–Sengupta** operator (Hansen & Sengupta, 1981; Hansen & Walster, 2004) with extended division and epsilon-inflated candidate verification, driven by a subdivision (paving) loop. `ra_newton_step()` exposes one step of it.
 

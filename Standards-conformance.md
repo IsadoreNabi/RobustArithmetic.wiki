@@ -25,11 +25,34 @@ ra_verify_operator_table()
 
 - The **cancellative** operations.
 - The **interval comparison relations**.
-- The **text input and output** of subclause 6.8.
+- The **text input** of subclause 6.8.2 — `textToInterval` and, with it, the interval literals of 6.6 as an *input* syntax. Text is produced; it is not read back.
 - The **interchange representation** of subclause 7.3.
 - The **tightest accuracy** that subclause 6.5.2 requires of the basic operations — here the results are one unit in the last place wider at each end.
 
-The last item is the one worth dwelling on: it is a *tightness* shortfall and not a *validity* shortfall. The enclosures still contain the exact result; they are one ulp wider at each end than the standard's tightest requirement. Reporting the two properties separately is the discipline the whole package rests on.
+## What the text output guarantees
+
+The **text output** of subclause 6.8.3 *is* covered, by `ra_interval_to_text()` and by the printing
+of every interval. The criterion is the one subclause 6.6.2 fixes and not a weaker one that
+resembles it: the value of the literal `[l, u]` is the **mathematical** interval `[l, u]`, the
+decimals read exactly — not the doubles they happen to round to. So the lower endpoint is rounded
+**down** and the upper endpoint **up**, each to the fewest digits that carry the proof.
+
+The distinction matters, and it is easy to miss. The shortest decimal string that reads back to the
+identical double looks like it must contain the interval, and does not: for the double
+`0.1 + 5e-17` that string is `0.10000000000000006`, whose exact value lies **below** the endpoint.
+It passes the round trip and fails the standard.
+
+Tightness is left implementation-defined by 6.8.3, and what this implementation defines is stated
+rather than left to be discovered: **the value of the string is contained in `[ra_pred(lo),
+ra_succ(hi)]`**, so converting an interval to text never costs more than one operation of the
+arithmetic costs. Numbers that are decimals exactly — `-2.5`, `3.75`, `1e-3`, every power of two —
+print as themselves, at their own length.
+
+The **uncertain form** `m?r` of 6.6.2 is not emitted, and no conversion specifier selects it.
+
+## The tightness shortfall
+
+The last item of the list above is the one worth dwelling on: it is a *tightness* shortfall and not a *validity* shortfall. The enclosures still contain the exact result; they are one ulp wider at each end than the standard's tightest requirement. Reporting the two properties separately is the discipline the whole package rests on.
 
 ## A note on the standard's own structure
 

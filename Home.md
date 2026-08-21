@@ -6,13 +6,19 @@ Every operation in this package returns an **enclosure**: an interval that prova
 
 The guarantee is deliberately narrow, and the narrowness is the design. An enclosure that contains the answer may still be wide, and a wide enclosure is honest but not useful. Throughout the package the two properties are kept apart and reported apart: **validity** is never traded for **tightness**, and where a result cannot be tightened the package says so instead of narrowing it.
 
+That discipline reaches the printed line too. `ra_add(ra_interval(1, 2), ra_interval(3, 4))` prints
+`[3.999999999999999, 6.000000000000001]` and not `[4, 6]`, because the interval it computed is the
+first one and not the second: the endpoints are rounded **away** from each other so that the
+decimals on the page contain the doubles underneath. A printed enclosure that does not enclose is
+the one kind of error this package cannot afford to make.
+
 ## Pages
 
 - **[The kernel](Kernel)** — the interval type, decorations, outward rounding, extended division.
 - **[Elementary functions](Elementary-functions)** — the two levels, the measured slack, the precision ladder.
 - **[Expressions and roots](Expressions-and-roots)** — natural and centered extensions, the interval Newton operator, the paving engine and its abstention.
 - **[Fixed points on R^n](Fixed-point-certificates)** — the ball certificate, Brouwer and Banach separated, the two assemblers.
-- **[Standards conformance](Standards-conformance)** — what is covered of IEEE Std 1788.1-2017 and what is not.
+- **[Standards conformance](Standards-conformance)** — what is covered of IEEE Std 1788.1-2017 and what is not, including what the printed form of an interval guarantees.
 - **[References](References)** — the full list, APA 7.
 
 ## Installation

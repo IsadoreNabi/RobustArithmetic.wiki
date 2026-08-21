@@ -9,8 +9,10 @@ A fixed point in `R^n` is therefore certified without interval matrices, without
 ```r
 ra_ball_certificate(rho = 0.2, lipschitz = 0.5)
 #> fixed point certificate over a ball in the unspecified norm
-#>   confinement : certified by the lipschitz route, radius 0.4
+#>   confinement : certified by the lipschitz route, radius 0.40000000000000013
 #>   contraction : certified, the fixed point is unique in the ball
+#>   the centre is within 0.4000000000000002 of it
+#>   bounds used : rho 0.20000000000000002, L 0.5, image not given
 #>   provenance  : theorem
 ```
 
@@ -27,8 +29,18 @@ Confinement and contraction are certified **separately**, and the object says wh
 ra_ball_certificate(rho = 0.24, lipschitz = 1.6, radius = 0.4, image_radius = 0.4)
 #> confinement : certified by the image route, radius 0.4
 #> contraction : not certified, so what happens inside is not claimed
-#> reason      : L = 1.6 is not below one, so there is no contraction.
+#> reason      : L = 1.6000000000000001 is not below one, so there is no contraction.
+#> bounds used : rho 0.24, L 1.6000000000000001, image 0.4000000000000001
 ```
+
+**The two kinds of number on this card are rounded in opposite directions, on
+purpose.** `radius` *identifies* the ball that was certified — and confinement
+of one ball implies confinement of no other, larger or smaller — so it is
+reproduced: the decimal shown reads back to the very same binary64 number.
+Every other figure *bounds* an unknown — the distance to the fixed point, the
+three premises — so each is rounded in the direction that keeps its sentence
+true. A bound printed short would claim a tighter certificate than the one that
+was earned.
 
 That call is confined but not contractive, and it exists to show why the two routes are not redundant. Through the Lipschitz route the triangle inequality gives `‖Φ(x) − c‖ ≤ L·r + ρ`, so `L·r + ρ ≤ r` suffices — but with a positive residual that **forces** `L < 1`, which is Banach's hypothesis. The **image route** needs no Lipschitz constant at all, and is genuinely weaker than contraction. Without it, a package claiming to certify the two separately would be emitting the same certificate under two names.
 
@@ -56,7 +68,7 @@ Building the three scalars in the matrix case does not require factorising anyth
 
 ```r
 ra_gershgorin(matrix(c(2, 0.1, 0.1, 3), 2, 2))
-#> [1.9, 3.1]_com
+#> [1.8999999999999996, 3.100000000000001]_com
 
 ra_spectral_sum(ra_interval(1, 2), ra_interval(0.5, 0.7))
 ```
