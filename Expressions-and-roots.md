@@ -6,13 +6,15 @@ Evaluating an expression by substituting an interval for each occurrence of the 
 
 ```r
 ra_eval_natural(quote(x^2 - x), list(x = ra_interval(0, 1)))
+#> <ra_ivl[1]>
 #> [-1.0000000000000003, 1.0000000000000005]_com
 
 ra_enclose_expr(quote(x^2 - x), ra_interval(0, 1))
-#> [-0.7500000000000008, 0.2500000000000008]_com
+#> <ra_ivl[1]>
+#> [-0.7500000000000008, 0.25000000000000073]_com
 ```
 
-The second is the exact range. `ra_enclose_expr()` does not commit to one method: it takes the best of the ones it is given — **natural**, **mean value** (centered), and a **monotonicity** test — because none of them dominates. The centered form wins on narrow intervals and loses on wide ones, and a monotonicity argument, when it applies, makes both moot by reducing the range to the endpoints.
+The second enclosure is substantially tighter, although the exact range is `[-0.25, 0]`. `ra_enclose_expr()` does not commit to one method: it intersects the enclosures produced by the **natural**, **mean value** (centered), and **monotonicity** routes because none of them dominates. The centered form wins on narrow intervals and loses on wide ones, and a monotonicity argument, when it applies, makes both moot by reducing the range to the endpoints.
 
 ```r
 ra_enclose_expr(quote(x^2 - x), ra_interval(0, 1),
@@ -30,10 +32,11 @@ ra_check_expr(quote(x^2 - x))
 ```r
 ra_solve(quote(x^2 - 2), ra_interval(0, 2))
 #> <ra_paving> roots of x^2 - 2 over [0, 2]_com
-#>   unique roots: 1  (provenance: theorem)
+#>   verdict provenance: theorem
+#>   unique roots: 1
 #>     [1.4142135623730947, 1.4142135623730956]_trv  unique
 #>   not excludable: 0
-#>   absence demonstrated over the rest of the window (0 excluded boxes, re-verified rigorously)
+#>   absence demonstrated over the rest of the window (0 excluded boxes, theorem provenance)
 #>   budget: 2 of 10000 boxes
 ```
 

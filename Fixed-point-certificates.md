@@ -11,7 +11,7 @@ ra_ball_certificate(rho = 0.2, lipschitz = 0.5)
 #> fixed point certificate over a ball in the unspecified norm
 #>   confinement : certified by the lipschitz route, radius 0.40000000000000013
 #>   contraction : certified, the fixed point is unique in the ball
-#>   the centre is within 0.4000000000000002 of it
+#>   the centre is within 0.40000000000000014 of it
 #>   bounds used : rho 0.20000000000000002, L 0.5, image not given
 #>   provenance  : theorem
 ```
@@ -27,10 +27,12 @@ Confinement and contraction are certified **separately**, and the object says wh
 
 ```r
 ra_ball_certificate(rho = 0.24, lipschitz = 1.6, radius = 0.4, image_radius = 0.4)
-#> confinement : certified by the image route, radius 0.4
-#> contraction : not certified, so what happens inside is not claimed
-#> reason      : L = 1.6000000000000001 is not below one, so there is no contraction.
-#> bounds used : rho 0.24, L 1.6000000000000001, image 0.4000000000000001
+#> fixed point certificate over a ball in the unspecified norm
+#>   confinement : certified by the image route, radius 0.4
+#>   contraction : not certified, so what happens inside is not claimed
+#>   reason      : L = 1.6000000000000001 is not below one, so there is no contraction.
+#>   bounds used : rho 0.24, L 1.6000000000000001, image 0.40000000000000003
+#>   provenance  : theorem
 ```
 
 **The two kinds of number on this card are rounded in opposite directions, on
@@ -51,7 +53,7 @@ That call is confined but not contractive, and it exists to show why the two rou
 **The ball, not the centre.** The Lipschitz constant must hold over the **whole ball**. A caller who bounds the derivative at the centre alone receives a certificate that means nothing, and no arithmetic can detect it. In one dimension the package closes that loop itself:
 
 ```r
-ra_certify_fixed_point(quote(cos(x)), ra_interval(0.5, 1))
+ra_certify_fixed_point(quote(cos(x)), centre = 0.75, radius = 0.25)
 ```
 
 `ra_certify_fixed_point()` derives *both* bounds over the ball from the expression, so the univariate door cannot be misused in that way.
@@ -68,9 +70,12 @@ Building the three scalars in the matrix case does not require factorising anyth
 
 ```r
 ra_gershgorin(matrix(c(2, 0.1, 0.1, 3), 2, 2))
-#> [1.8999999999999996, 3.100000000000001]_com
+#> <ra_ivl[1]>
+#> [1.8999999999999996, 3.1000000000000006]_com
 
 ra_spectral_sum(ra_interval(1, 2), ra_interval(0.5, 0.7))
+#> <ra_ivl[1]>
+#> [1.4999999999999997, 2.700000000000001]_com
 ```
 
 `ra_gershgorin()` encloses the spectrum from the matrix entries (Gershgorin's circle theorem; Horn & Johnson, 2013, §6.1). `ra_spectral_sum()` bounds a spectral quantity of a sum from bounds on its terms, which is Weyl's inequality (Horn & Johnson, 2013, §4.3) in the form a caller actually needs. Together they let the three scalars be assembled over a purely **scalar** arithmetic substrate.

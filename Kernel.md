@@ -49,7 +49,7 @@ R cannot change the processor's rounding mode, and doing so would not be a local
 
 ```r
 ra_pred(1); ra_succ(1)
-ra_round_out(ra_interval(0.1, 0.2))
+ra_round_out(0.1, 0.2)
 ```
 
 The formulas hold for every finite argument **outside a narrow strip** around the subnormal threshold, and the exceptional arguments are not sampled — they are enumerated: the eight doubles at `2^-1022` and `2^-1021` and their negatives. That is why the corresponding assertion in the test suite is structural rather than statistical.
@@ -60,8 +60,14 @@ Dividing by an interval that contains zero is where a naive implementation quiet
 
 ```r
 ra_div_extended(ra_interval(1, 2), ra_interval(-1, 1))
-#> $first  [-Inf, -1]_trv
-#> $second [1, Inf]_trv
+#> $first
+#> <ra_ivl[1]>
+#> [-Inf, -0.9999999999999998]_trv
+#>
+#> $second
+#> <ra_ivl[1]>
+#> [0.9999999999999998, Inf]_trv
+#>
 ```
 
 This is what makes the interval Newton operator usable on intervals straddling a critical point, which is the situation the operator exists for (Hansen & Walster, 2004; Neumaier, 1990).

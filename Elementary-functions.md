@@ -8,13 +8,20 @@ The **fast** level evaluates over the system math library and widens the result 
 
 ```r
 ra_elem("exp", ra_interval(0, 1))
-#> [1, 2.718281828459046]_com*
+#> <ra_ivl[1]>
+#> [0.9999999999999996, 2.7182818284590465]_com*
 #> * measured provenance: fast-level slack, a declared convention over a measured error, not a theorem
 
 ra_has_mpfr()
 ra_elem("exp", ra_interval(0, 1), level = "rigorous")
+#> <ra_ivl[1]>
+#> [1, 2.7182818284590456]_com
 ra_precision_ladder()
-ra_elem_escalate("exp", ra_interval(0, 1))
+#> [1] 106 212 424 848
+ra_elem_escalate("sin", ra_interval(1, 1),
+                 function(iv) ra_wid(iv) < 2^-52)
+#> <ra_escalation>
+#> sin([1, 1]_com) = [0.8414709848078965, 0.8414709848078967]_com  [settled at 106 bits]
 ```
 
 The asterisk is not decoration. It is the package refusing to let a measured convention pass for a theorem.
@@ -24,7 +31,7 @@ The asterisk is not decoration. It is the package refusing to let a measured con
 A published accuracy figure for a math library does not certify what R computes, and the reason is not pedantry: **R does not reach the system libm along a single fixed path**. The evaluation route depends on how the call is made, so a bound taken from a vendor document may describe a routine that never runs. `ra_measure_library_error()` measures the error against the library that is actually installed, and `ra_slack()` reports the value in force.
 
 ```r
-ra_slack()
+ra_slack("exp")
 ra_environment_anchor()
 ```
 
@@ -37,13 +44,16 @@ The rigorous level rests on `Rmpfr` (Maechler, 2024) for multiple-precision arit
 **The conversion back to double is directed, never naive.** Going through `as.numeric()` rounds to nearest and can underflow silently, which would turn a valid enclosure into an invalid one at the very last step. The bridge uses the directed conversion.
 
 ```r
-ra_enclose_mpfr(quote(exp(x)), ra_interval(0, 1))
+if (ra_has_mpfr()) {
+  e <- ra_enclose_mpfr(exp(Rmpfr::mpfr("1", 200L)))
+  e$hi - e$lo
+}
 ```
 
 Without `Rmpfr` installed, the rigorous path **refuses by name**:
 
 ```r
-ra_message_no_mpfr()
+ra_message_no_mpfr("the escalation of exp() to 212 bits")
 ```
 
 It does not fall back to the fast level. A verified library that quietly downgrades its guarantee is worse than one that stops, because the caller keeps the result and loses the warning.
