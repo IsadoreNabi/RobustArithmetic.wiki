@@ -1,13 +1,13 @@
 # RobustArithmetic
 
-**Verified interval arithmetic and rigorous enclosures in pure R.** Version 0.1.0.
+**Verified interval arithmetic and rigorous enclosures for R, with correctly rounded elementary kernels.** Version 0.2.0.
 
 Every operation in this package returns an **enclosure**: an interval that provably contains the exact real result. Not an estimate of it, not an error bar around it. If the true answer is a real number `y`, then `y` lies inside the returned interval, and that is a theorem about the code rather than an observation about a sample of inputs.
 
 The guarantee is deliberately narrow, and the narrowness is the design. An enclosure that contains the answer may still be wide, and a wide enclosure is honest but not useful. Throughout the package the two properties are kept apart and reported apart: **validity** is never traded for **tightness**, and where a result cannot be tightened the package says so instead of narrowing it.
 
 That discipline reaches the printed line too. `ra_add(ra_interval(1, 2), ra_interval(3, 4))` prints
-`[3.999999999999999, 6.000000000000001]` and not `[4, 6]`, because the interval it computed is the
+`[3.9999999999999995, 6.000000000000001]` and not `[4, 6]`, because the interval it computed is the
 first one and not the second: the endpoints are rounded **away** from each other so that the
 decimals on the page contain the doubles underneath. A printed enclosure that does not enclose is
 the one kind of error this package cannot afford to make.
@@ -15,7 +15,7 @@ the one kind of error this package cannot afford to make.
 ## Pages
 
 - **[The kernel](Kernel)** — the interval type, decorations, outward rounding, extended division.
-- **[Elementary functions](Elementary-functions)** — the two levels, the measured slack, the precision ladder.
+- **[Elementary functions](Elementary-functions)** — the two levels, the correctly rounded kernel that travels with the package, its slack and safeguards, the precision ladder.
 - **[Expressions and roots](Expressions-and-roots)** — natural and centered extensions, the interval Newton operator, the paving engine and its abstention.
 - **[Fixed points on R^n](Fixed-point-certificates)** — the ball certificate, Brouwer and Banach separated, the two assemblers.
 - **[Standards conformance](Standards-conformance)** — what is covered of IEEE Std 1788.1-2017 and what is not, including what the printed form of an interval guarantees.
@@ -28,7 +28,7 @@ the one kind of error this package cannot afford to make.
 remotes::install_github("IsadoreNabi/RobustArithmetic")
 ```
 
-`Rmpfr` is a suggested dependency, not a required one. Without it the fast level works and the rigorous level refuses **by name** rather than silently degrading to the fast one — which is the behaviour a verified library owes its caller.
+The package contains C code, so installing from source needs a C compiler (on Windows, Rtools). `Rmpfr` is a suggested dependency, not a required one. Without it the fast level works and the rigorous level refuses **by name** rather than silently degrading to the fast one — which is the behaviour a verified library owes its caller.
 
 ## The three commitments
 
@@ -50,12 +50,15 @@ ra_succ(1)   # the smallest double strictly above 1
 
 ## Quality gates
 
-- Test suite: **920 passing, 0 failing, 0 errors, 0 warnings, 2 declared skips**, over 14 files.
-- `R CMD check --as-cran`: **1 NOTE**, and the only one is *New submission*.
-- 59 exported functions.
+- Test suite with every gate enabled: **0 failing, 0 errors, 2 declared skips**, over 16 files; also with R built without long doubles and without `Rmpfr`.
+- `R CMD check --as-cran`: **Status: OK** on three local configurations (system R; R without long doubles, with and without `Rmpfr`); with remote incoming checks, **1 NOTE**, the feasibility note.
+- Real platforms: 27 check runs through GitHub Actions (the rhub workflow and a workflow that checks correct rounding against `Rmpfr` on each machine), including Windows, macOS on arm64 and Intel, Linux on x86_64 and arm64, sanitizers, valgrind and rchk.
+- 60 exported functions.
 
 ## References
 
 Rump, S. M. (2010). Verification methods: Rigorous results using floating-point arithmetic. *Acta Numerica, 19*, 287–449. https://doi.org/10.1017/S096249291000005X
 
 Rump, S. M., Zimmermann, P., Boldo, S., & Melquiond, G. (2009). Computing predecessor and successor in rounding to nearest. *BIT Numerical Mathematics, 49*(2), 419–431. https://doi.org/10.1007/s10543-009-0218-z
+
+Sibidanov, A., Zimmermann, P., & Glondu, S. (2022). The CORE-MATH project. In *2022 IEEE 29th Symposium on Computer Arithmetic (ARITH)* (pp. 26–34). IEEE. https://doi.org/10.1109/ARITH54963.2022.00014

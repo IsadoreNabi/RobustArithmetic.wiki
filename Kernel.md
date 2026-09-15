@@ -7,8 +7,8 @@ Intervals are represented in the **inf-sup** (endpoint) form of the set-based fl
 ```r
 x <- ra_interval(1, 2)
 y <- ra_interval(3, 4)
-ra_add(x, y)   # [3.999999999999999, 6.000000000000001]_com
-ra_mul(x, y)   # [2.999999999999999, 8.000000000000002]_com
+ra_add(x, y)   # [3.9999999999999995, 6.000000000000001]_com
+ra_mul(x, y)   # [2.9999999999999995, 8.000000000000002]_com
 ```
 
 **Those endpoints are not a printing defect, and they are the whole point.**
@@ -74,7 +74,7 @@ This is what makes the interval Newton operator usable on intervals straddling a
 
 ## Safeguards
 
-`ra_sentinels()` and `ra_check_sentinels()` expose the internal invariants the package refuses to run without, and `ra_environment_anchor()` records the environment a measured bound was taken in — because a slack measured against one math library does not certify another.
+`ra_sentinels()` and `ra_check_sentinels()` expose the 128 sentinels that are compared bit for bit with the included elementary-function evaluator at load, and `ra_fast_level_status()` reports whether the fast level is degraded and why. The fast level does not depend on the platform's math library, so there is no environment to anchor a slack to: see [Elementary functions](Elementary-functions).
 
 ## References
 
